@@ -4,24 +4,45 @@ function Gameboard() {
     const cols = 3;
 
     for (let i = 0; i < rows; i++) {
-        board[i] = [];
+        gameboard[i] = [];
         for (let j = 0; j < cols; j++) {
-            board[i].push(Cell());
+            gameboard[i].push(Cell());
+        }
+    }
+
+    function checkValidity(row, col, player) {
+        const selectedCell = gameboard[row][col];
+        if (selectedCell.getValue() === 0) {
+            gameboard[row][col].addSymb(player);
+        } else {
+            console.log("Choose an empty spot");
+            return;
         }
     }
 
     function displayBoard() {
-        console.log(gameboard);
+        const printedBoard = gameboard.map((row) => {
+            row.map((cell) => cell.getValue())
+        });
+        console.log(printedBoard);
     }
 
     const getBoard = () => gameboard;
 
-    return {getBoard, displayBoard};
+    return {getBoard, displayBoard, checkValidity};
 
 }
 
 function Cell() {
-    let value = '';
+    let value = 0;
+
+    function addSymb(player) {
+        value = player.symbol;
+    }
+
+    const getValue = () => value;
+
+    return {addSymb, getValue};
 }
 
 
@@ -36,7 +57,7 @@ function GameController() {
     const player1 = new Player('X', 'player 1');
     const player2 = new Player('O', 'player 2');
     const winner = false;
-    const activePlayer = player1;
+    let activePlayer = player1;
     const board = Gameboard();
     
 
@@ -46,11 +67,7 @@ function GameController() {
     }
 
     function play(r, c) {
-        if (board.gameboard[r - 1][c - 1] !== '') {
-            console.log("Choose an empty spot");
-        } else {
-            board.gameboard[r - 1][c - 1] = activePlayer.symbol;
-        }
+        board.checkValidity(r, c, activePlayer);
         checkWinner();
     }
 
@@ -70,9 +87,10 @@ function GameController() {
             startRound();
         }
     }
-    return {play};
+
+    const getActivePlayer = () => activePlayer;
+
+    return {play, getActivePlayer};
 }
 
 const game = GameController();
-
-
