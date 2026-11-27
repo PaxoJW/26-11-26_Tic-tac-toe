@@ -51,15 +51,11 @@ function GameController() {
             console.log("Choose an empty spot");
         } else {
             board.gameboard[r - 1][c - 1] = activePlayer.symbol;
-            board.displayBoard();
-            changeTurn();
         }
-        dispalyTurn();
         checkWinner();
-
     }
 
-    function changeTurn() {
+    function switchTurn() {
         activePlayer = activePlayer === player1 ? player2 : player1;
     }
 
@@ -68,11 +64,13 @@ function GameController() {
     }
 
     function checkWinner() {
-
+        if (winner) {
+            console.log(`The winner is ${activePlayer}`);
+        } else {
+            switchTurn();
+            startRound();
+        }
     }
-
-
-
 }
 
 const game = GameController();
