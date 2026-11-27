@@ -25,9 +25,8 @@ function Cell() {
 }
 
 
-
-const Player(symbol, name) {
-    const constructor = {
+class Player {
+    constructor(symbol, name) {
         this.symbol = symbol;
         this.name = name;
     }
@@ -71,6 +70,7 @@ function GameController() {
             startRound();
         }
     }
+    return {play};
 }
 
 const game = GameController();
