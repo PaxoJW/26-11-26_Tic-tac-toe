@@ -7,23 +7,26 @@ function Gameboard() {
         gameboard[i] = [];
         for (let j = 0; j < cols; j++) {
             gameboard[i].push(Cell());
+            
         }
     }
 
     function checkValidity(row, col, player) {
-        const selectedCell = gameboard[row][col];
+        let validity = false;
+        const selectedCell = gameboard[row - 1][col - 1];
         if (selectedCell.getValue() === 0) {
-            gameboard[row][col].addSymb(player);
+            gameboard[row - 1][col - 1].addSymb(player);
+            validity = true;
         } else {
             console.log("Choose an empty spot");
-            return;
         }
+        return validity
     }
 
     function displayBoard() {
-        const printedBoard = gameboard.map((row) => {
+        const printedBoard = gameboard.map((row) => 
             row.map((cell) => cell.getValue())
-        });
+        );
         console.log(printedBoard);
     }
 
@@ -63,19 +66,23 @@ function GameController() {
 
     const startRound = () => {
         board.displayBoard();
-        dispalyTurn(activePlayer);
+        displayTurn(activePlayer);
     }
 
     function play(r, c) {
-        board.checkValidity(r, c, activePlayer);
-        checkWinner();
+        let state = board.checkValidity(r, c, activePlayer);
+        if (state) {
+            checkWinner();
+        } else {
+            startRound();
+        }
     }
 
     function switchTurn() {
         activePlayer = activePlayer === player1 ? player2 : player1;
     }
 
-    function dispalyTurn(player) {
+    function displayTurn(player) {
         console.log(`It's ${player.name}'s turn. Play on!`);
     }
 
@@ -90,7 +97,7 @@ function GameController() {
 
     const getActivePlayer = () => activePlayer;
 
-    return {play, getActivePlayer};
+    return {play, getActivePlayer, startRound};
 }
 
 const game = GameController();
