@@ -23,7 +23,34 @@ function Gameboard() {
     }
 
     function checkWinner() {
+        const winningCombination = [
+            [[0,0],[0,1],[0,2]],
+            [[1,0],[1,1],[1,2]],
+            [[2,0],[2,1],[2,2]],
 
+            [[0,0],[1,0],[2,0]],
+            [[0,1],[1,1],[2,1]],
+            [[0,2],[1,2],[2,2]],
+
+            [[0,0],[1,1],[2,2]],
+            [[0,2],[1,1],[2,0]]
+        ]
+
+        return winningCombination.some((combination) => {
+            const [a, b, c] = combination;
+
+            const firstCell = gameboard[a[0]][a[1]].getValue();
+
+            return firstCell !== 0 &&
+                firstCell === gameboard[b[0]][b[1]].getValue() &&
+                firstCell === gameboard[c[0]][c[1]].getValue()
+        });
+    }
+
+    function isBoardFull() {
+        return gameboard.every(row => 
+            row.every((cell) => cell.getValue() !== 0)
+        )
     }
 
 
@@ -36,7 +63,7 @@ function Gameboard() {
 
     const getBoard = () => gameboard;
 
-    return {getBoard, displayBoard, checkValidity, checkWinner};
+    return {getBoard, displayBoard, checkValidity, checkWinner, isBoardFull};
 }
 
 function Cell() {
@@ -73,11 +100,23 @@ function GameController() {
     }
 
     function play(r, c) {
+        if (winner) {
+            console.log(`The game is over and the winner is ${winner}. Start a new game to play`);
+            return;
+        }
+        
         //assign state true is it's a valid input else we on't switch turn
         let validMove = board.checkValidity(r, c, activePlayer);
         if (validMove) {
             if (board.checkWinner()) {
-                console.log(console.log(`The winner is ${activePlayer.name}`));
+                winner = activePlayer.name;
+                console.log(console.log(`The winner is ${winner}`));
+                return;
+            }
+            if (board.isBoardFull()) {
+                board.displayBoard();
+                console.log("It's a draw!");
+                winner = "no winner";
                 return;
             }
         } else {
