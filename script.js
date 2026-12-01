@@ -12,14 +12,17 @@ function Gameboard() {
 
     function checkValidity(row, col, player) {
         let validity = false;
-        const selectedCell = gameboard[row - 1][col - 1];
+        let message = '';
+        const selectedCell = gameboard[row][col];
+        console.log(selectedCell, row, col);
         if (selectedCell.getValue() === 0) {
-            gameboard[row - 1][col - 1].addSymb(player);
+            gameboard[row][col].addSymb(player);
             validity = true;
         } else {
+            message = "Choose an empty spot";
             console.log("Choose an empty spot");
         }
-        return validity
+        return validity;
     }
 
     function checkWinner() {
@@ -136,8 +139,61 @@ function GameController() {
     }
 
     const getActivePlayer = () => activePlayer;
+    const getWinner = () => winner;
 
-    return {play, getActivePlayer, startRound};
+    startRound();
+
+    return {play, getActivePlayer, startRound, getWinner, getBoard:board.getBoard};
 }
 
-const game = GameController();
+function screenController() {
+    const game = GameController();
+    
+    const gameDisplay = document.querySelector(".display");
+    const boardDiv = document.querySelector(".board");
+
+    const updateScreen = () => {
+        let board = game.getBoard();
+        let activePlayer = game.getActivePlayer();
+
+        let winner = game.getWinner();
+        
+        //clear the board
+        boardDiv.textContent = '';
+        
+        //check if there is a winner
+        if (winner) {
+            gameDisplay.textContent = `The winner is ${winner}`;
+            return;
+        }
+        
+        //display the player's turn
+        gameDisplay.textContent = `It's ${activePlayer.name}'s turn`;
+
+        //display the board
+        board.map((row, row_index) => {
+            row.map((cell, col_index) => {
+                const cellButton = document.createElement("button");
+                cellButton.dataset.row = row_index;
+                cellButton.dataset.column = col_index;
+                cellButton.textContent = cell.getValue();
+                cellButton.addEventListener("click", (e) => handleClick(e));
+                boardDiv.appendChild(cellButton);
+            });
+        });
+    };
+
+    //wait for input on the board
+    function handleClick(e) {
+        const row = e.target.dataset.row;
+        const col = e.target.dataset.column;
+
+        //input will trigger game.play
+        game.play(row, col);
+        updateScreen();
+    }
+
+    updateScreen();
+}
+
+screenController();
